@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mm-doc-version" content="v0.1" />
+  <title>MeetingMinutes v0.1 — User Guide</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --surface-2: #eef1f6;
+      --border: #e2e6ee;
+      --text: #141923;
+      --muted: #586274;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --green: #15803d;
+      --green-soft: rgba(21, 128, 61, 0.10);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.10);
+      --red: #b91c1c;
+      --red-soft: rgba(185, 28, 28, 0.09);
+      --code-bg: #111827;
+      --code-text: #f3f4f6;
+      --radius: 12px;
+      --sidebar-w: 270px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0e1117;
+        --surface: #161b24;
+        --surface-2: #1f2633;
+        --border: #2a3344;
+        --text: #eef2f8;
+        --muted: #98a3b8;
+        --accent: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.14);
+        --green: #4ade80;
+        --green-soft: rgba(74, 222, 128, 0.14);
+        --amber: #fbbf24;
+        --amber-soft: rgba(251, 191, 36, 0.14);
+        --red: #f87171;
+        --red-soft: rgba(248, 113, 113, 0.14);
+        --code-bg: #090c10;
+        --code-text: #e5e7eb;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0e1117;
+      --surface: #161b24;
+      --surface-2: #1f2633;
+      --border: #2a3344;
+      --text: #eef2f8;
+      --muted: #98a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --code-bg: #090c10;
+      --code-text: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15.5px;
+    }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .version-picker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .version-picker[hidden] { display: none; }
+    .version-picker label {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .version-picker select {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      cursor: pointer;
+      outline: none;
+    }
+    .version-picker select:focus { border-color: var(--accent); }
+
+    .old-version-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--amber);
+      background: var(--amber-soft);
+      color: var(--text);
+      font-size: 13.5px;
+    }
+    .old-version-banner[hidden] { display: none; }
+    .old-version-banner a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .old-version-banner a:hover { text-decoration: underline; }
+
+    .search-box {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-group {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 12px 0 4px 8px;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13.5px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav a:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .nav a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    /* Main content */
+    main {
+      flex: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 42px 80px;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 30px;
+      margin-bottom: 32px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+
+    .hero h2 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 700px;
+    }
+
+    section {
+      margin-bottom: 42px;
+      scroll-margin-top: 24px;
+    }
+
+    h2.sec-title {
+      font-size: 22px;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 16.5px;
+      margin: 22px 0 8px;
+    }
+
+    p { margin: 0 0 12px; }
+    ul, ol { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin: 14px 0 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .card h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .callout {
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin: 14px 0 18px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      font-size: 14.5px;
+    }
+    .callout.green { border-left-color: var(--green); background: var(--green-soft); }
+    .callout.amber { border-left-color: var(--amber); background: var(--amber-soft); }
+    .callout.red { border-left-color: var(--red); background: var(--red-soft); }
+    .callout strong { display: block; margin-bottom: 3px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 18px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--surface);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .code-wrap {
+      position: relative;
+      margin: 12px 0 18px;
+    }
+    pre {
+      margin: 0;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: #f3f4f6;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.18); }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+    }
+
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      padding-left: 0;
+    }
+    .steps li {
+      position: relative;
+      padding-left: 36px;
+      margin-bottom: 12px;
+    }
+    .steps li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hidden-section { display: none; }
+
+    @media (max-width: 860px) {
+      .layout { flex-direction: column; }
+      .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      main { padding: 24px 18px 60px; }
+    }
+
+    @media print {
+      .sidebar, .copy-btn, .theme-btn, .version-picker, .old-version-banner { display: none !important; }
+      main { max-width: 100%; padding: 0; }
+      .hero, .card, .callout { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">MM</div>
+        <div>
+          <h1>MeetingMinutes</h1>
+          <span>User Guide • v0.1</span>
+        </div>
+      </div>
+
+      <div id="versionPickerWrap" class="version-picker" hidden>
+        <label for="versionSelect">Release</label>
+        <select id="versionSelect" aria-label="Select User Guide release version"></select>
+      </div>
+
+      <input id="search" class="search-box" type="search" placeholder="Filter guide topics…" aria-label="Filter guide topics" />
+
+      <nav class="nav" id="toc">
+        <div class="nav-group">Getting Started</div>
+        <a href="#overview">Overview &amp; Privacy</a>
+        <a href="#install">Install &amp; Update</a>
+        <a href="#models">AI Models &amp; Setup</a>
+
+        <div class="nav-group">Core Workflows</div>
+        <a href="#recording">Recording &amp; Audio</a>
+        <a href="#templates">Templates, Tags &amp; Calendar</a>
+        <a href="#minutes">Minutes, Editing &amp; AI Refine</a>
+        <a href="#speakers">Speakers &amp; Voice Profiles</a>
+        <a href="#ask-todos">Ask AI &amp; All Open TODOs</a>
+        <a href="#phone-sync">Phone QR Sync &amp; Exports</a>
+
+        <div class="nav-group">Reference</div>
+        <a href="#settings">Settings &amp; Automation</a>
+        <a href="#shortcuts">Shortcuts &amp; Storage</a>
+        <a href="#troubleshooting">Troubleshooting &amp; FAQ</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>100% On-Device</span>
+        <button id="themeToggle" class="theme-btn" type="button">Toggle Theme</button>
+      </div>
+    </aside>
+
+    <main id="content">
+      <div id="oldVersionBanner" class="old-version-banner" hidden>
+        <span id="oldVersionText">You are viewing an older version of the User Guide.</span>
+        <a id="latestVersionLink" href="../">Switch to Latest →</a>
+      </div>
+
+      <div class="hero">
+        <div class="pill-row">
+          <span class="pill green">100% Local • Zero Cloud</span>
+          <span class="pill">Apple Silicon (M1–M4)</span>
+          <span class="pill">WhisperKit + SpeakerKit + MLX Gemma 4</span>
+          <span class="pill amber">v0.1</span>
+        </div>
+        <h2>MeetingMinutes User Guide</h2>
+        <p>
+          Record up to 2+ hour multi-speaker room meetings, identify speakers automatically with local voiceprints, and generate editable meeting minutes, action items, and exports — completely privately on your Mac.
+        </p>
+      </div>
+
+      <!-- 1. OVERVIEW -->
+      <section id="overview" data-section>
+        <h2 class="sec-title">1. Overview &amp; Privacy Architecture</h2>
+        <p>
+          <strong>MeetingMinutes</strong> is a native macOS app designed for confidential in-room meetings (up to 2+ hours and 10+ people around a single microphone) as well as hybrid calls. Every stage of the pipeline runs directly on your Apple Silicon Mac:
+        </p>
+        <div class="card-grid">
+          <div class="card">
+            <h4>Speech-to-Text (WhisperKit)</h4>
+            <p>Core ML speech recognition on Apple Neural Engine with 80 Hz room rumble filtering, loudness leveling, and dead-silence gating.</p>
+          </div>
+          <div class="card">
+            <h4>Voices (SpeakerKit)</h4>
+            <p>Clusters speakers offline into Speaker 1, Speaker 2, … and builds local Voice Profiles to recognize returning people automatically.</p>
+          </div>
+          <div class="card">
+            <h4>Summarization (MLX Gemma 4)</h4>
+            <p>Built-in Apple MLX LLM — no LM Studio or cloud API needed. Uses checkpointed Map-Reduce for long 2-hour discussions.</p>
+          </div>
+          <div class="card">
+            <h4>Phone Sync (LAN-Only QR)</h4>
+            <p>Zero-install local Wi-Fi web companion so any iPhone or Android browser can record, upload, read minutes, and check off TODOs.</p>
+          </div>
+        </div>
+        <div class="callout green">
+          <strong>Strict Zero-Cloud Guarantee</strong>
+          Audio recordings, transcripts, voiceprints, calendar info, and meeting minutes never leave your Mac. Network access is only used for one-time open-weight model downloads from Hugging Face and optional local Wi-Fi transfer with your phone.
+        </div>
+      </section>
+
+      <!-- 2. INSTALL & UPDATE -->
+      <section id="install" data-section>
+        <h2 class="sec-title">2. Requirements, Installing &amp; Updating</h2>
+        <ul>
+          <li><strong>Mac:</strong> Apple Silicon (M1, M2, M3, or M4). 16 GB+ unified memory recommended; 8 GB Macs work using the lightweight preset.</li>
+          <li><strong>macOS:</strong> macOS 14.0 (Sonoma) or newer.</li>
+          <li><strong>Disk space:</strong> ~4 GB for the default offline model stack (Whisper + SpeakerKit + Gemma 4 E4B).</li>
+        </ul>
+
+        <h3>Installing from the DMG</h3>
+        <ol class="steps">
+          <li>Double-click <code>MeetingMinutes-v0.1-arm64.dmg</code>.</li>
+          <li>Drag <strong>MeetingMinutes.app</strong> into the <strong>Applications</strong> folder.</li>
+          <li>Launch <strong>MeetingMinutes</strong> from Applications or Spotlight.</li>
+        </ol>
+
+        <div class="callout amber">
+          <strong>First Launch Note (Unsigned Build / macOS Gatekeeper)</strong>
+          If macOS displays <em>“Apple could not verify MeetingMinutes is free of malware”</em>, click <strong>Done</strong>, open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> — or run this one-time Terminal command:
+        </div>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button">Copy</button>
+          <pre><code>xattr -dr com.apple.quarantine /Applications/MeetingMinutes.app</code></pre>
+        </div>
+
+        <h3>Updating From Inside the App (Zero Data or Model Loss)</h3>
+        <p>
+          All recordings, transcripts, minutes, Voice Profiles, templates, and downloaded AI models are stored <strong>outside</strong> the <code>.app</code> bundle.
+        </p>
+        <ol class="steps">
+          <li>Click <strong>MeetingMinutes → Check for Updates…</strong> (or <strong>Settings → General → Check for Updates…</strong>).</li>
+          <li>If a newer release is available on your configured public releases repo, click <strong>Download &amp; Install Update</strong>.</li>
+          <li>MeetingMinutes downloads the release archive with live progress, verifies SHA-256 if provided, replaces only <code>MeetingMinutes.app</code>, and relaunches automatically — keeping every recording and cached AI model intact.</li>
+        </ol>
+        <p>
+          You can also update manually anytime by quitting MeetingMinutes (<kbd>⌘Q</kbd>) and dragging a newer <strong>MeetingMinutes.app</strong> into <strong>Applications</strong>.
+        </p>
+      </section>
+
+      <!-- 3. AI MODELS -->
+      <section id="models" data-section>
+        <h2 class="sec-title">3. First-Run Setup &amp; Choosing AI Models</h2>
+        <p>
+          On first launch, the <strong>Offline Model Setup Wizard</strong> detects your Apple Silicon memory and lets you download your chosen models once for 100% offline use. You can switch presets anytime via <strong>Settings (<kbd>⌘,</kbd>) → AI &amp; Audio</strong>:
+        </p>
+
+        <ul>
+          <li><strong>Fast &amp; Compact (~2.5 GB):</strong> Fastest turnaround and smallest download — ideal for 8 GB Macs or quick everyday notes.</li>
+          <li><strong>Balanced (~4.0 GB, Recommended):</strong> Great speed and accuracy for everyday meetings and 2-hour discussions on most Apple Silicon Macs.</li>
+          <li><strong>Detailed &amp; Thorough (~8.3 GB):</strong> Larger 12B AI model for denser nuance on complex 2-hour discussions (slower; requires 16–24 GB+ RAM).</li>
+        </ul>
+
+        <div class="callout">
+          <strong>You Are Always in Control of Model Size</strong>
+          Even on high-RAM Macs (24 GB+), MeetingMinutes defaults to the compact <strong>Balanced</strong> preset (Gemma 4 E4B ~3.2 GB) rather than forcing a giant download. Expand <em>Advanced Model Selection</em> in <strong>Settings → AI &amp; Audio</strong> to pick individual Whisper/MLX models or enter a custom Hugging Face MLX repo ID.
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Speech-to-Text (WhisperKit)</th>
+              <th>Speed</th>
+              <th>Language</th>
+              <th>Size</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Distil-Whisper Large v3</strong> <em>(Default)</em></td>
+              <td>Fast (~12× real-time)</td>
+              <td>English Only</td>
+              <td>~600 MB</td>
+            </tr>
+            <tr>
+              <td><strong>Whisper Base</strong></td>
+              <td>Fastest (~30× real-time)</td>
+              <td>English Only</td>
+              <td>~145 MB</td>
+            </tr>
+            <tr>
+              <td><strong>Whisper Large v3 Turbo</strong></td>
+              <td>Moderate (~6× real-time)</td>
+              <td>Multi-Lingual (99+ languages, auto-detect)</td>
+              <td>~950 MB</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Local LLM (Apple MLX)</th>
+              <th>Size</th>
+              <th>RAM</th>
+              <th>Best For</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Gemma 4 E4B Instruct (4-bit)</strong> <em>(Default)</em></td>
+              <td>~3.2 GB</td>
+              <td>8+ GB</td>
+              <td>Fast, accurate minutes and quick AI edits on all Apple Silicon Macs.</td>
+            </tr>
+            <tr>
+              <td><strong>Gemma 4 E2B Instruct (4-bit)</strong></td>
+              <td>~1.9 GB</td>
+              <td>6+ GB</td>
+              <td>Minimal download size and rapid summaries on 8 GB Macs.</td>
+            </tr>
+            <tr>
+              <td><strong>Qwen 3 8B (4-bit)</strong></td>
+              <td>~4.8 GB</td>
+              <td>12+ GB</td>
+              <td>Strong alternative open-weight model for structured extraction.</td>
+            </tr>
+            <tr>
+              <td><strong>Gemma 4 12B Instruct (OptiQ 4-bit)</strong></td>
+              <td>~7.5 GB</td>
+              <td>16+ GB</td>
+              <td>Optional deeper reasoning for dense 2-hour meetings on 24 GB+ Macs.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          Need non-English or mixed-language meetings? Toggle <strong>Multi-lingual transcription (99+ languages)</strong> in <strong>Settings → AI &amp; Audio</strong> (automatically switches to Whisper Large v3 Turbo with language auto-detection). You can also expand <em>Advanced Model Selection</em> to pick individual Whisper/MLX models or enter a custom Hugging Face MLX repo ID.
+        </p>
+      </section>
+
+      <!-- 4. RECORDING & AUDIO -->
+      <section id="recording" data-section>
+        <h2 class="sec-title">4. Recording &amp; Importing Audio</h2>
+
+        <h3>Recording Studio</h3>
+        <p>Click <strong>Record</strong> at the top of the sidebar (or press <kbd>⇧⌘R</kbd>) to open the Recording Studio:</p>
+        <ul>
+          <li><strong>Microphone Picker:</strong> Choose Built-in Mic, USB-C conference mic, Bluetooth headset, or your <strong>iPhone Continuity Microphone</strong>.</li>
+          <li><strong>2+ Hour Sleep Prevention &amp; Non-Blocking Recording Bar:</strong> MeetingMinutes prevents macOS idle sleep while recording. Click <strong>Minimize to Bar</strong> while recording to collapse the studio into a slim live-recording bar at the top of the window so you can browse past meetings or TODOs without interrupting the recording.</li>
+          <li><strong>Title, Template &amp; Attendees Upfront:</strong> Enter an optional title, choose your template, and type attendee names right away to prime WhisperKit's vocabulary and improve speaker/owner accuracy.</li>
+          <li><strong>More Options:</strong> Expand <em>More Options</em> for <strong>Fill from Calendar</strong>, Tags, Agenda/Acronyms, and <strong>Hybrid Capture (Mic + System Audio)</strong> when remote participants join via Zoom, Google Meet, or Teams.</li>
+        </ul>
+
+        <div class="callout red">
+          <strong>Important: Keep Your MacBook Lid Open When Using the Built-In Mic</strong>
+          Apple Silicon MacBooks physically disconnect the built-in microphone when the lid is nearly closed (recording pure silence). Instead of lowering the lid, dim screen brightness to 0% (<kbd>F1</kbd>) or select an external USB-C / iPhone Continuity microphone. If the lid closes or input drops to dead silence for more than 2.5 seconds, MeetingMinutes plays a clear <strong>double-tone warning chime</strong> through your MacBook's main speakers (testable in <strong>Settings → AI &amp; Audio → Test Chime</strong>) and shows a red warning.
+        </div>
+
+        <h3>Menu Bar Quick Recorder</h3>
+        <p>
+          Click the waveform icon in the macOS top menu bar to start a 1-click room or hybrid recording, pause/resume, monitor elapsed time, or stop &amp; summarize without switching windows.
+        </p>
+
+        <h3>Importing Files &amp; Visual Waveform Timeline</h3>
+        <ul>
+          <li>Click <strong>Import</strong> at the top of the sidebar or drag-and-drop <code>.m4a</code>, <code>.mp3</code>, <code>.wav</code>, <code>.caf</code>, <code>.aiff</code>, or Voice Memos straight onto the main window.</li>
+          <li>Click <strong>Audio</strong> in the header (or switch to the <strong>Transcript</strong> tab, which pins a compact audio bar at the bottom) to scrub with the interactive <strong>Visual Waveform Timeline</strong>. Active speech appears as blue/gray bars; <strong>flat red bars</strong> instantly reveal dead-silent stretches (e.g., muted mic or lowered lid), which are automatically skipped during transcription to eliminate phantom hallucinations.</li>
+        </ul>
+      </section>
+
+      <!-- 5. TEMPLATES, TAGS & CALENDAR -->
+      <section id="templates" data-section>
+        <h2 class="sec-title">5. Templates, Tags &amp; Calendar Auto-Fill</h2>
+
+        <h3>Fully Editable Templates (Built-in vs. Custom)</h3>
+        <p>In <strong>Settings → Templates</strong>, templates are clearly grouped into <strong>Built-in Templates</strong> (with an <em>Edited</em> indicator and 1-click <em>Restore Original</em> button if customized) and <strong>Custom Templates</strong>:</p>
+        <ul>
+          <li><strong>Standard Work Minutes:</strong> Balanced summary, grouped topics, decisions, TODOs, and open questions.</li>
+          <li><strong>General Council Meeting:</strong> Structured committee or council minutes covering reports, motions, budget approvals, and follow-ups.</li>
+          <li><strong>Sermon / Lecture / Talk Notes:</strong> Central theme, structured teaching movements, scripture/quotes, and announcements.</li>
+          <li><strong>Executive 1-Page Brief:</strong> Ultra-concise highlights, binding decisions, and top deliverables only.</li>
+        </ul>
+        <p>
+          Click <strong>+ Add</strong> to create new templates, click <strong>Set as Default</strong> to pick your default, or click the <strong>Template Pill</strong> right beneath any meeting title to switch templates and re-summarize in one click.
+        </p>
+
+        <h3>Create a Template from Examples &amp; Description</h3>
+        <p>
+          In <strong>Settings → Templates</strong>, click <strong>From Examples</strong> to upload 1–5 past meeting minutes (<code>.pdf</code>, <code>.docx</code>, <code>.md</code>, <code>.txt</code>, or <code>.rtf</code>) along with a brief description. Your local MLX LLM analyzes their structure and tone on-device and builds a reusable custom template automatically.
+        </p>
+
+        <h3>Password-Protected Template Packs (.mmtemplates)</h3>
+        <p>
+          Want to keep organization-specific templates private while still sharing them with your team? In <strong>Settings → Templates</strong>, click <strong>•••</strong> or <strong>Export</strong> to save an <strong>AES-256-GCM password-protected</strong> <code>.mmtemplates</code> file (with an optional password hint). Team members can import it from a local file or an <code>https://</code> URL and unlock it locally with the password.
+        </p>
+
+        <h3>Meeting Inspector (ⓘ), Tags &amp; Calendar Auto-Fill</h3>
+        <ul>
+          <li><strong>Auto-Saving Right-Hand Inspector:</strong> Click <strong>Details (ⓘ)</strong> in the toolbar to slide open the native macOS Inspector right beside your minutes — edit Template, Tags, Attendees, and Agenda without leaving the page; all changes save automatically.</li>
+          <li><strong>Tags:</strong> Add tags (like <code>Council</code>, <code>Work</code>, <code>Church</code>, <code>Personal</code>, or custom tags) in the Inspector, recorder's <em>More Options</em>, or phone companion, then filter your library with the tag pills at the top of the sidebar.</li>
+          <li><strong>Fill from Calendar (Read-Only):</strong> Click the <strong>Calendar</strong> button in the Meeting Inspector (or under <em>More Options</em> in the recorder) to pull the title, attendee names, and notes from nearby Apple Calendar events locally via EventKit.</li>
+        </ul>
+      </section>
+
+      <!-- 6. MINUTES, EDITING & AI REFINE -->
+      <section id="minutes" data-section>
+        <h2 class="sec-title">6. Minutes, Inline Editing &amp; Fast AI Refinement</h2>
+        <h3>Minutes, Per-Card Inline Editing &amp; Fast AI Refinement</h3>
+        <ul>
+          <li><strong>Home Launchpad Screen:</strong> MeetingMinutes opens on a calm 3-card <strong>Home</strong> screen (<em>Record This Room</em>, <em>Drop or Import Audio</em>, <em>Record from Phone</em>) with quick-resume links to your latest meeting, open TODOs, and User Guide. Return anytime via <strong>Home</strong> in the sidebar.</li>
+          <li><strong>Minutes Quick-Jump Pill Bar:</strong> At the top of your minutes, click any pill (<code>Summary</code>, <code>2/5 TODOs</code>, <code>3 Decisions</code>, <code>4 Topics</code>, <code>2 Questions</code>) to scroll straight to that section — with Version History controls right beside it on the same bar.</li>
+          <li><strong>Color-Coded Speaker Waveform &amp; Talk-Time Bar:</strong> Visible right below the meeting header (toggle anytime with <strong>Audio</strong>), the waveform colors each bar by dominant speaker, shows a floating <code>[MM:SS] • Speaker</code> tooltip on hover/scrub, and displays clickable <strong>Talk-Time Breakdown</strong> chips synced with the Transcript speaker filter.</li>
+          <li><strong>4-Step Visual Pipeline Stepper:</strong> While processing, a calm horizontal stepper tracks <em>Clean Audio → Transcribe → Voices → Draft Minutes</em> with live raw model output tucked away unless you choose to expand it.</li>
+          <li><strong>On-Demand Title Suggestion:</strong> Click the small sparkle icon right beside any meeting title to ask Gemma 4 locally for a crisp 3–6 word title based on the minutes (never overwrites your title automatically).</li>
+          <li><strong>Richer Action Items &amp; Clickable Topic Timestamps:</strong> Track progress with the slim Action-Item completion bar and sidebar TODO rings, click any speaker-colored owner pill to reassign tasks inline without entering full Edit mode, and click any Key Discussion Topic timestamp pill (e.g. <code>04:12–18:30</code>) to jump straight to that moment in the audio.</li>
+          <li><strong>Per-Card Inline Editing:</strong> Hover any card and click the <strong>Edit</strong> pencil to tweak just that section in place — or choose <strong>••• → Edit All Sections…</strong> in the header for full-document editing.</li>
+          <li><strong>Clickable Template Pill:</strong> Click the active template badge right below the meeting title to switch templates and re-summarize in one click.</li>
+          <li><strong>Fast Refine with AI, Version History &amp; Diff Highlights:</strong> Click <strong>Refine</strong> and type natural instructions (e.g. <em>“Shorten the executive summary to 3 sentences”</em>). Every generation, AI edit, and manual save is tracked in persistent <strong>Version History</strong> with <strong>Undo</strong>, <strong>Redo</strong>, a <strong>vX of Y</strong> picker, and a <strong>Highlight Changes</strong> toggle that badges exactly which cards updated in the current revision.</li>
+          <li><strong>Checkpointed Resume for 2-Hour Meetings:</strong> Long meetings run in ~30-minute Map chunks and save each completed chunk checkpoint to disk. If you cancel or quit partway through, clicking <strong>Resume</strong> picks up from the last completed chunk instead of starting over.</li>
+        </ul>
+      </section>
+
+      <!-- 7. SPEAKERS & VOICE PROFILES -->
+      <section id="speakers" data-section>
+        <h2 class="sec-title">7. Speakers &amp; Local Voice Profiles</h2>
+        <p>
+          With <strong>SpeakerKit</strong> enabled, MeetingMinutes separates voices into <code>Speaker 1</code>, <code>Speaker 2</code>, etc., and extracts a compact neural voiceprint for each cluster.
+        </p>
+        <ol class="steps">
+          <li><strong>Adaptive Best-Match Suggestions:</strong> Rather than dropping valid voices behind a rigid fixed threshold, MeetingMinutes auto-applies strong matches and suggests the <strong>most likely saved speaker</strong> (e.g. <code>Speaker 2 · Sarah?</code>) with runner-up options unless a voice is clearly a brand-new speaker.</li>
+          <li><strong>Quick Inline Confirm &amp; Rename:</strong> In the <strong>Transcript</strong> tab, click any speaker pill to confirm a suggested match in 1 click (<em>Confirm &amp; Train</em>) or pick/type a different name — and watch the active transcript line highlight automatically as audio plays (toggle <em>Follow</em> to auto-scroll).</li>
+          <li><strong>Batch Label with Voice Clips:</strong> Click <strong>Label Speakers</strong> (or <em>Review Suggestions</em> in Minutes), click <strong>Play Voice Clip</strong> to verify any voice, and click <strong>Confirm &amp; Save Labels</strong> or <strong>Save &amp; Re-summarize with Names</strong>.</li>
+        </ol>
+        <p>
+          Every time you confirm or correct a speaker label, MeetingMinutes adds that meeting's voice sample to their multi-sample local profile (and cleanly removes mislabeled samples if you ever reassign someone), so recognition gets more accurate across different rooms and microphones over time.
+        </p>
+        <p>
+          Manage all saved voices in <strong>Settings → Voice Profiles</strong>: view trained sample counts, rename speakers, add role notes, <strong>Merge</strong> duplicate profiles, or delete profiles anytime.
+        </p>
+      </section>
+
+      <!-- 8. ASK AI & GLOBAL TODOS -->
+      <section id="ask-todos" data-section>
+        <h2 class="sec-title">8. Ask AI &amp; All Open TODOs Dashboard</h2>
+        <h3>Ask AI (Per-Meeting Q&amp;A)</h3>
+        <p>
+          Open the <strong>Ask AI</strong> tab inside any meeting to ask follow-up questions (e.g. <em>“What did we decide about Q3 funding?”</em> or <em>“Draft a follow-up email to attendees”</em>). Answers stream locally from Gemma 4 and include clickable <code>[MM:SS]</code> citations that jump the audio player straight to that exact moment.
+        </p>
+
+        <h3>All Open TODOs (Cross-Meeting Dashboard)</h3>
+        <p>
+          Click <strong>All Open TODOs</strong> at the bottom of the sidebar to see every open action item across all meetings in one place:
+        </p>
+        <ul>
+          <li>Filter by <strong>Owner</strong>, <strong>Tag</strong>, or keyword search, and toggle <em>Show completed</em>.</li>
+          <li>Check off items directly, click <strong>Open</strong> to jump to the source meeting, or click <strong>Copy Checklist</strong> to copy all visible items as Markdown checkboxes.</li>
+        </ul>
+      </section>
+
+      <!-- 9. PHONE QR SYNC & EXPORTS -->
+      <section id="phone-sync" data-section>
+        <h2 class="sec-title">9. Zero-Install Phone QR Sync &amp; Exports</h2>
+
+        <h3>Local Wi-Fi Phone Companion (Android &amp; iPhone)</h3>
+        <p>Click <strong>Phone QR</strong> at the top of the sidebar (or press <kbd>⇧⌘K</kbd>) and start the local server:</p>
+        <ol class="steps">
+          <li>Ensure your phone and Mac are on the same Wi-Fi network.</li>
+          <li>Scan the QR code with your phone camera — it opens directly in Safari or Chrome with <strong>no phone app install</strong>.</li>
+          <li>From your phone browser, you can:
+            <ul>
+              <li><strong>Record audio in-browser</strong> or upload an existing phone voice memo with your chosen <strong>Template</strong> and <strong>Tags</strong>.</li>
+              <li>Watch a <strong>live progress bar</strong> while your Mac transcribes and summarizes.</li>
+              <li>Expand and read the <strong>full formatted minutes</strong> right on your phone.</li>
+              <li><strong>Check off TODOs</strong> on your phone — changes sync live back to your Mac!</li>
+              <li>Download the finished minutes as <strong>Markdown, PDF, Word (.docx), or RTF</strong>.</li>
+            </ul>
+          </li>
+        </ol>
+
+        <h3>Exporting from Mac</h3>
+        <p>
+          Click <strong>Export</strong> in the meeting header to <strong>Copy Markdown</strong> directly to your clipboard or save as <strong>Markdown (.md)</strong>, multi-page <strong>PDF (.pdf)</strong>, <strong>Word (.docx)</strong>, or <strong>Rich Text (.rtf)</strong>. The native macOS Save dialog includes an <strong>Include full timestamped transcript</strong> checkbox (pre-filled from your default in <strong>Settings → General</strong>).
+        </p>
+      </section>
+
+      <!-- 10. SETTINGS & AUTOMATION -->
+      <section id="settings" data-section>
+        <h2 class="sec-title">10. Settings &amp; Local Watch Folder</h2>
+        <p>Click <strong>Settings</strong> at the bottom of the sidebar (or press <kbd>⌘,</kbd>) to access all 4 settings tabs — or click the moon/sun button beside Settings to switch between <strong>System</strong>, <strong>Dark</strong>, and <strong>Light</strong> themes anytime:</p>
+        <ul>
+          <li><strong>General:</strong> Appearance (<strong>System / Dark / Light</strong>), default summary template, auto-process &amp; export defaults, Phone Sync auto-start, local <strong>Watch Folder</strong> auto-import, in-app <strong>Check for Updates…</strong>, and the built-in <strong>User Guide</strong> (<kbd>⌘?</kbd>).</li>
+          <li><strong>AI &amp; Audio:</strong> Pick a plain-English preset (<strong>Fast &amp; Compact</strong>, <strong>Balanced</strong>, or <strong>Detailed &amp; Thorough</strong>), toggle <strong>Multi-lingual transcription (99+ languages)</strong>, or expand <em>Advanced Model Selection</em>; pick your default microphone, test the lid-close warning chime, toggle room conditioning &amp; SpeakerKit diarization, and manage local disk cache.</li>
+          <li><strong>Templates:</strong> Manage clearly separated <strong>Built-in</strong> and <strong>Custom</strong> templates, generate new templates from uploaded examples, or import/export AES-256 password-protected <code>.mmtemplates</code> packs.</li>
+          <li><strong>Voice Profiles:</strong> Configure adaptive cross-meeting speaker recognition &amp; suggestions, view trained voice sample counts, and rename, add notes, merge, or delete local voiceprints.</li>
+        </ul>
+      </section>
+
+      <!-- 11. SHORTCUTS & STORAGE -->
+      <section id="shortcuts" data-section>
+        <h2 class="sec-title">11. Keyboard Shortcuts &amp; Local Storage Paths</h2>
+        <table>
+          <thead>
+            <tr><th>Action</th><th>Shortcut</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Open Settings</td><td><kbd>⌘,</kbd></td></tr>
+            <tr><td>Open User Guide</td><td><kbd>⌘?</kbd></td></tr>
+            <tr><td>Record New Meeting</td><td><kbd>⇧⌘R</kbd></td></tr>
+            <tr><td>Phone Local Wi-Fi Sync</td><td><kbd>⇧⌘K</kbd></td></tr>
+            <tr><td>Quit MeetingMinutes</td><td><kbd>⌘Q</kbd></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Where Your Data Lives (100% Local)</h3>
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Local Path</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Meetings, Transcripts &amp; Minutes</td><td><code>~/Library/Application Support/MeetingMinutes/meetings.json</code></td></tr>
+            <tr><td>Audio Recordings</td><td><code>~/Library/Application Support/MeetingMinutes/Audio/</code></td></tr>
+            <tr><td>Local Speaker Voice Profiles</td><td><code>~/Library/Application Support/MeetingMinutes/speaker_profiles.json</code></td></tr>
+            <tr><td>WhisperKit &amp; SpeakerKit Models</td><td><code>~/Library/Application Support/MeetingMinutes/Models/</code></td></tr>
+            <tr><td>MLX / Gemma 4 Models</td><td><code>~/.cache/huggingface/hub/</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 12. TROUBLESHOOTING -->
+      <section id="troubleshooting" data-section>
+        <h2 class="sec-title">12. Troubleshooting &amp; FAQ</h2>
+
+        <h3>Why are there large gaps or silent stretches in my transcript?</h3>
+        <p>
+          Check the <strong>Visual Waveform Timeline</strong> on the audio player. Flat red bars indicate pure digital silence (typically caused by lowering a MacBook lid far enough to trigger Apple's hardware mic mute). Keep the lid open and dim the screen with <kbd>F1</kbd>, or select an external USB-C or iPhone Continuity microphone in the Recorder Studio.
+        </p>
+
+        <h3>Why does macOS ask for Microphone, Screen Recording, or Calendar permissions?</h3>
+        <ul>
+          <li><strong>Microphone:</strong> Required for recording room audio.</li>
+          <li><strong>Screen &amp; System Audio Recording:</strong> Only requested if you turn on <em>Hybrid Capture (Mic + Mac System Audio)</em> to capture remote call audio.</li>
+          <li><strong>Calendars:</strong> Only requested if you click <em>Fill from Calendar</em> (strictly read-only).</li>
+        </ul>
+
+        <h3>Summarization feels slow on a long meeting — how can I speed it up?</h3>
+        <ul>
+          <li>Open <strong>Settings → AI &amp; Audio</strong> and switch to <strong>Balanced</strong> (Gemma 4 E4B ~3.2 GB) or <strong>Fast &amp; Compact</strong> (Gemma 4 E2B ~1.9 GB).</li>
+          <li>Keep <strong>Unload Whisper &amp; SpeakerKit before loading MLX LLM</strong> enabled so Apple Silicon unified memory stays free for Gemma 4.</li>
+          <li>For tweaks to existing minutes, use <strong>Refine with AI</strong> (with <em>Include transcript</em> unchecked) instead of a full Regenerate — it patches only the changed sections in seconds.</li>
+        </ul>
+
+        <h3>My phone cannot open the QR code link</h3>
+        <p>
+          Confirm both devices are on the exact same Wi-Fi network (not Guest Wi-Fi with client isolation) and allow incoming local network connections for MeetingMinutes in <strong>System Settings → Privacy &amp; Security → Local Network</strong>.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle
+    const root = document.documentElement;
+    const savedTheme = localStorage.getItem('mm_guide_theme');
+    if (savedTheme) root.setAttribute('data-theme', savedTheme);
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const current = root.getAttribute('data-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const next = current ? (current === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('mm_guide_theme', next);
+    });
+
+    // Copy buttons on code blocks
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const code = btn.parentElement.querySelector('code').innerText;
+        try {
+          await navigator.clipboard.writeText(code);
+          btn.textContent = 'Copied!';
+          setTimeout(() => btn.textContent = 'Copy', 1800);
+        } catch {
+          btn.textContent = 'Select & Copy';
+        }
+      });
+    });
+
+    // Live guide filter
+    const searchInput = document.getElementById('search');
+    const sections = Array.from(document.querySelectorAll('section[data-section]'));
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      sections.forEach(sec => {
+        const match = !q || sec.innerText.toLowerCase().includes(q);
+        sec.classList.toggle('hidden-section', !match);
+      });
+    });
+
+    // Active TOC highlight on scroll
+    const navLinks = Array.from(document.querySelectorAll('#toc a'));
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+        }
+      });
+    }, { rootMargin: '-15% 0px -75% 0px' });
+    sections.forEach(sec => observer.observe(sec));
+
+    // Hosted release version switcher (active on http/https; hidden for offline bundled file://)
+    (async function initVersionSwitcher() {
+      if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+      const meta = document.querySelector('meta[name="mm-doc-version"]');
+      const currentVersion = meta ? meta.getAttribute('content') : '';
+      const pickerWrap = document.getElementById('versionPickerWrap');
+      const select = document.getElementById('versionSelect');
+      const banner = document.getElementById('oldVersionBanner');
+      const bannerText = document.getElementById('oldVersionText');
+      const latestLink = document.getElementById('latestVersionLink');
+      if (!pickerWrap || !select) return;
+
+      let manifest = null;
+      let rootPrefix = './';
+      for (const candidate of ['./versions.json', '../versions.json']) {
+        try {
+          const resp = await fetch(candidate, { cache: 'no-cache' });
+          if (resp.ok) {
+            manifest = await resp.json();
+            rootPrefix = candidate.startsWith('../') ? '../' : './';
+            break;
+          }
+        } catch {}
+      }
+      if (!manifest || !Array.isArray(manifest.versions) || manifest.versions.length === 0) return;
+
+      const latestTag = manifest.latest || manifest.versions[0].tag;
+      const isArchivePath = rootPrefix === '../';
+
+      select.innerHTML = '';
+      manifest.versions.forEach(entry => {
+        const tag = entry.tag;
+        const isLatest = tag === latestTag;
+        const opt = document.createElement('option');
+        opt.value = isLatest ? rootPrefix : (rootPrefix + tag + '/');
+        opt.textContent = isLatest ? `${tag} (Latest)` : tag;
+        if ((!isArchivePath && isLatest) || (isArchivePath && tag === currentVersion)) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+
+      select.addEventListener('change', () => {
+        const target = select.value;
+        if (target) {
+          window.location.href = target + (window.location.hash || '');
+        }
+      });
+
+      pickerWrap.hidden = false;
+
+      if (isArchivePath && currentVersion && currentVersion !== latestTag && banner && bannerText && latestLink) {
+        bannerText.textContent = `You are viewing the User Guide for ${currentVersion}.`;
+        latestLink.textContent = `Switch to Latest (${latestTag}) →`;
+        latestLink.setAttribute('href', rootPrefix + (window.location.hash || ''));
+        banner.hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>
