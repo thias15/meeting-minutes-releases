@@ -15,8 +15,8 @@
 ### SHA-256 Checksums
 
 ```text
-43843e17ba235b4ed405a1548af08d4129f10fdb804905a6fc76f4a8553c329d  MeetingMinutes-v0.1-arm64.zip
-cd4051260584778580d407bc901c92fb58f22ebdc8b3522d85b0a98a9b50f387  MeetingMinutes-v0.1-arm64.dmg
+c728bf26b84351c961a8ac0bac45cc8e3af17cb10bd3695e39a384adab96bee6  MeetingMinutes-v0.1-arm64.zip
+364ceed3135f5f8e10f9b983988938d62606ae902bd44b610a2780e753c5c0c4  MeetingMinutes-v0.1-arm64.dmg
 ```
 
 ## Quick Install & Updating
